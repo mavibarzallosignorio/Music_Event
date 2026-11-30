@@ -1,7 +1,9 @@
 #include "pages/Routes.h"
 
 #include "User.h"
+#include "pages/CustomerEventsPage.h"
 #include "pages/ManagerAccountsPage.h"
+#include "pages/PaymentPage.h"
 
 // Teammates: add your #include lines here.
 
@@ -11,7 +13,13 @@ const std::vector<Route>& allRoutes()
         // ---- Customer ----
         {"/customer/events", User::ROLE_CUSTOMER, "Browse events & buy tickets",
          "See upcoming events, section prices and availability, then buy tickets.",
-         "Teammate 4 (Purchasing & reports)", nullptr},
+         "Maria (Venue & tickets page)",
+         [] { return std::make_unique<CustomerEventsPage>(); }},
+        // opened with the "Continue to payment" button on the event page, so it has no menu card
+        {"/customer/payment", User::ROLE_CUSTOMER, "Payment",
+         "Review your tickets and pay.",
+         "Teammate 4 (Purchasing & reports)",
+         [] { return std::make_unique<PaymentPage>(); }, false},
         {"/customer/purchases", User::ROLE_CUSTOMER, "My purchases",
          "Every ticket purchase you've made, newest first.",
          "Teammate 4 (Purchasing & reports)", nullptr},

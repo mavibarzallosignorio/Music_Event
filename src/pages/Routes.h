@@ -24,6 +24,7 @@ struct Route {
     std::string description;
     std::string owner;         // who builds this page
     std::function<std::unique_ptr<Wt::WWidget>()> create;   // nullptr = not built yet
+    bool showInMenu = true;    // false = no menu card, the page is opened from another page
 };
 
 const std::vector<Route>& allRoutes();
