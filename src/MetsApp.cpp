@@ -40,6 +40,10 @@ const std::pair<const char*, const char*> AppStyles[] = {
     {".message-card", "max-width: 560px; margin-top: 2rem;"},
     {".menu-card", "transition: box-shadow .15s ease;"},
     {".menu-card:hover", "box-shadow: 0 .25rem .75rem rgba(0,0,0,.08);"},
+    // event ticket page (seat map + the colored circles for each section)
+    {".seat-map-box", "overflow-x: auto; text-align: center;"},
+    {".section-swatch", "display: inline-block; width: 14px; height: 14px; border-radius: 50%;"
+                        " vertical-align: -2px; margin-right: 6px;"},
 };
 
 } // namespace
@@ -112,6 +116,7 @@ void MetsApp::logout()
     if (const User* user = currentUser())
         user->logout();
     account_ = Database::Account();
+    cart_.clear();   // the next person to log in on this tab shouldn't see these tickets
     updateHeader();
     go("/login");
 }

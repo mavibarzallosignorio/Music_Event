@@ -56,6 +56,16 @@ public:
     const Wt::WTime& getEndTime() const;
     const std::string& getStatus() const;
 
+    /** @return the description of the event, this is what shows up under the title on the event page */
+    const std::string& getDescription() const;
+
+    /**
+     * Changes the description of the event, like what the show is about or anything the
+     * customers should know before going.
+     * @param newDescription the new description
+     */
+    void setDescription(const std::string& newDescription);
+
     /** @return the venue that hosts this event (empty if it isn't on the schedule yet) */
     dbo::ptr<Venue> getVenue() const;
 
@@ -104,6 +114,7 @@ public:
     void persist(Action& a) {
         dbo::field(a, title, "title");
         dbo::field(a, performer, "performer");
+        dbo::field(a, description, "description");
         dbo::field(a, eventDate, "event_date");
         dbo::field(a, startTime, "start_time");
         dbo::field(a, endTime, "end_time");
@@ -115,6 +126,7 @@ public:
 private:
     std::string title;
     std::string performer;
+    std::string description;
     Wt::WDate eventDate;
     Wt::WTime startTime;
     Wt::WTime endTime;
