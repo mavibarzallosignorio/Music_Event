@@ -1,12 +1,19 @@
 #include "pages/PaymentPage.h"
 
+#include <exception>
+#include <string>
+
+#include <Wt/WLineEdit.h>
+#include <Wt/WPasswordEdit.h>
 #include <Wt/WPushButton.h>
 #include <Wt/WTable.h>
 #include <Wt/WText.h>
 
+#include "Customer.h"
 #include "Event.h"
 #include "EventSection.h"
 #include "MetsApp.h"
+#include "Purchase.h"
 #include "Section.h"
 #include "TicketCart.h"
 #include "pages/FormHelpers.h"
@@ -84,12 +91,43 @@ PaymentPage::PaymentPage()
     auto totalAmount = table->elementAt(r, 3)->addNew<Wt::WText>(formatMoney(total));
     totalAmount->addStyleClass("fw-bold");
 
-    // TODO (Teammate 3 and 4): take off the student / senior / group discounts here, then make
-    // the Purchase and its Tickets when they click Confirm
-    auto note = body->addNew<Wt::WText>("Student, senior and group discounts will be taken off here, "
-                                        "and Confirm will finish the purchase. Both are coming soon.");
+    auto note = body->addNew<Wt::WText>(
+        "Demo only: use mock card details, never real payment information. The form only checks "
+        "that fields are filled; card details are not saved or charged. discounts coming soon");
     note->addStyleClass("alert alert-secondary small mb-3");
     note->setInline(false);
+
+    auto cardholder = addField<Wt::WLineEdit>(body, "Name on card");
+    cardholder_ = cardholder;
+    cardholder_->setPlaceholderText("Example: Casey Customer");
+    cardholder_->setMaxLength(80);
+    cardholder_->setAutoComplete(Wt::AutoCompleteMode::Off);
+
+    auto cardNumber = addField<Wt::WLineEdit>(body, "Mock card number");
+    cardNumber_ = cardNumber;
+    cardNumber_->setPlaceholderText("Enter any mock number");
+    cardNumber_->setMaxLength(23);
+    cardNumber_->setAutoComplete(Wt::AutoCompleteMode::Off);
+
+    auto paymentDetails = body->addNew<Wt::WContainerWidget>();
+    paymentDetails->addStyleClass("row");
+    auto expiryColumn = paymentDetails->addNew<Wt::WContainerWidget>();
+    expiryColumn->addStyleClass("col-6");
+    auto expiry = addField<Wt::WLineEdit>(expiryColumn, "Expiry date");
+    cardExpiry_ = expiry;
+    cardExpiry_->setPlaceholderText("MM/YY");
+    cardExpiry_->setMaxLength(5);
+    cardExpiry_->setAutoComplete(Wt::AutoCompleteMode::Off);
+
+    auto codeColumn = paymentDetails->addNew<Wt::WContainerWidget>();
+    codeColumn->addStyleClass("col-6");
+    auto securityCode = addField<Wt::WPasswordEdit>(codeColumn, "Security code");
+    cardSecurityCode_ = securityCode;
+    cardSecurityCode_->setPlaceholderText("Mock code");
+    cardSecurityCode_->setMaxLength(4);
+    cardSecurityCode_->setAutoComplete(Wt::AutoCompleteMode::Off);
+
+    error_ = addErrorBox(body);
 
     auto buttons = body->addNew<Wt::WContainerWidget>();
     buttons->addStyleClass("d-flex gap-2 justify-content-end flex-wrap");
@@ -104,5 +142,47 @@ PaymentPage::PaymentPage()
 
     auto confirm = buttons->addNew<Wt::WPushButton>("Confirm purchase");
     confirm->addStyleClass("btn-primary");
-    confirm->disable();
+    confirm->clicked().connect(this, &PaymentPage::confirmPurchase);
+}
+
+void PaymentPage::confirmPurchase()
+{
+    MetsApp* app = MetsApp::instance();
+    dbo::ptr<Customer> customer = app->currentCustomer();
+    if (!customer) {
+        showMessage(error_, "Please log in with a customer account to complete a purchase.");
+        return;
+    }
+    if (trim(cardholder_->text().toUTF8()).empty() ||
+        trim(cardNumber_->text().toUTF8()).empty() ||
+        trim(cardExpiry_->text().toUTF8()).empty() ||
+        trim(cardSecurityCode_->text().toUTF8()).empty()) {
+        showMessage(error_, "Fill in all the mock payment fields to continue.");
+        return;
+    }
+
+    cardholder_->setText("");
+    cardNumber_->setText("");
+    cardExpiry_->setText("");
+    cardSecurityCode_->setText("");
+
+    try {
+        dbo::Transaction transaction(app->session());
+        dbo::ptr<Event> event =
+            app->session().find<Event>().where("id = ?").bind(app->cart().eventId).resultValue();
+        std::string error;
+        dbo::ptr<Purchase> purchase =
+            customer.modify()->purchaseTickets(event, app->cart().quantities, error);
+        if (!purchase) {
+            showMessage(error_, error);
+            return;
+        }
+        transaction.commit();
+    } catch (const std::exception& e) {
+        showMessage(error_, std::string("The purchase could not be saved: ") + e.what());
+        return;
+    }
+
+    app->cart().clear();
+    app->go("/customer/purchases");
 }

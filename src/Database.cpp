@@ -7,7 +7,9 @@
 #include "Event.h"
 #include "EventSection.h"
 #include "Manager.h"
+#include "Purchase.h"
 #include "Section.h"
+#include "Ticket.h"
 #include "Venue.h"
 #include "VenueAdministrator.h"
 
@@ -32,6 +34,8 @@ void mapClasses(dbo::Session& session)
     session.mapClass<Customer>("customer");
     session.mapClass<Manager>("manager");
     session.mapClass<VenueAdministrator>("venue_administrator");
+    session.mapClass<Purchase>("purchase");
+    session.mapClass<Ticket>("ticket");
 
     // Teammates: add your classes here, e.g.
     // session.mapClass<Discount>("discount");
@@ -47,6 +51,42 @@ void createWithSampleData(dbo::SqlConnectionPool& pool)
 
     dbo::Transaction transaction(session);
     addSampleData(session);
+}
+
+void ensurePurchaseTables(dbo::SqlConnectionPool& pool)
+{
+    dbo::Session session;
+    session.setConnectionPool(pool);
+    mapClasses(session);
+
+    dbo::Transaction transaction(session);
+    session.execute(
+        "CREATE TABLE IF NOT EXISTS \"purchase\" ("
+        "\"id\" integer primary key autoincrement, "
+        "\"version\" integer not null, "
+        "\"event_title\" text not null, "
+        "\"event_date\" text, "
+        "\"purchased_at\" text, "
+        "\"total\" double precision not null, "
+        "\"customer_id\" bigint, "
+        "\"event_id\" bigint, "
+        "constraint \"fk_purchase_customer\" foreign key (\"customer_id\") "
+        "references \"customer\" (\"id\") deferrable initially deferred, "
+        "constraint \"fk_purchase_event\" foreign key (\"event_id\") "
+        "references \"event\" (\"id\") deferrable initially deferred)"
+    ).run();
+    session.execute(
+        "CREATE TABLE IF NOT EXISTS \"ticket\" ("
+        "\"id\" integer primary key autoincrement, "
+        "\"version\" integer not null, "
+        "\"event_section_id\" bigint not null, "
+        "\"section_name\" text not null, "
+        "\"price_paid\" double precision not null, "
+        "\"purchase_id\" bigint, "
+        "constraint \"fk_ticket_purchase\" foreign key (\"purchase_id\") "
+        "references \"purchase\" (\"id\") deferrable initially deferred)"
+    ).run();
+    transaction.commit();
 }
 
 dbo::ptr<Venue> getVenue(dbo::Session& session)

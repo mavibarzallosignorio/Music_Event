@@ -21,8 +21,8 @@ class Venue;
  * The web app keeps everything in one SQLite file, mets.db. Each browser tab gets its own
  * dbo::Session (MetsApp::session()), and they all share a pool of connections to the file.
  *
- * Adding a new class to the database (teammates): add one mapClass line in
- * Database::mapClasses() in Database.cpp, then delete mets.db so the tables get made again.
+ * Adding a new class to the database: add one mapClass line in
+ * Database::mapClasses() in Database.cpp, then delete mets.db so the tables get made again. 
  *
  * @author (your name here)
  */
@@ -36,6 +36,9 @@ namespace Database {
 
     /** Makes the tables and adds the sample data. Only call this for a brand-new mets.db. */
     void createWithSampleData(dbo::SqlConnectionPool& pool);
+
+    /** Creates the purchase and ticket tables when upgrading an existing database. */
+    void ensurePurchaseTables(dbo::SqlConnectionPool& pool);
 
     /** Fills a new database with demo data (SampleData.cpp). */
     void addSampleData(dbo::Session& session);

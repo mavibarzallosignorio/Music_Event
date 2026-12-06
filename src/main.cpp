@@ -33,9 +33,10 @@ int main(int argc, char** argv)
             Database::createWithSampleData(*pool);
             std::cout << "Made a new database with sample data: " << databaseFile << "\n";
         }
+        Database::ensurePurchaseTables(*pool);
     } catch (const std::exception& e) {
         std::cerr << "Could not set up the database " << databaseFile << ": " << e.what() << "\n"
-                  << "If you changed a class, delete mets.db and run again.\n";
+                          << "If you changed a class, delete mets.db and run again.\n";
         return 1;
     }
 
@@ -48,6 +49,7 @@ int main(int argc, char** argv)
 
     const std::vector<std::string> defaults = {
         "--docroot", projectDir + ";/resources",
+        "--resources-dir", METS_WT_RESOURCES_DIR,
         "--http-address", "0.0.0.0",
         "--http-port", "8080",
     };

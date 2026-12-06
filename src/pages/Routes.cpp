@@ -2,7 +2,9 @@
 
 #include "User.h"
 #include "pages/CustomerEventsPage.h"
+#include "pages/CustomerPurchasesPage.h"
 #include "pages/ManagerAccountsPage.h"
+#include "pages/ManagerSalesReportPage.h"
 #include "pages/PaymentPage.h"
 
 // Teammates: add your #include lines here.
@@ -22,7 +24,8 @@ const std::vector<Route>& allRoutes()
          [] { return std::make_unique<PaymentPage>(); }, false},
         {"/customer/purchases", User::ROLE_CUSTOMER, "My purchases",
          "Every ticket purchase you've made, newest first.",
-         "Teammate 4 (Purchasing & reports)", nullptr},
+         "Teammate 4 (Purchasing & reports)",
+         [] { return std::make_unique<CustomerPurchasesPage>(); }},
 
         // ---- Manager ----
         {"/manager/events/new", User::ROLE_MANAGER, "Create an event",
@@ -36,7 +39,8 @@ const std::vector<Route>& allRoutes()
          "Teammate 3 (Discounts & pricing)", nullptr},
         {"/manager/reports", User::ROLE_MANAGER, "Sales reports",
          "Tickets sold and available per section, and total sales.",
-         "Teammate 4 (Purchasing & reports)", nullptr},
+         "Teammate 4 (Purchasing & reports)",
+         [] { return std::make_unique<ManagerSalesReportPage>(); }},
 
         // ---- Venue Administrator ----
         {"/admin/sections", User::ROLE_ADMIN, "Seating sections",

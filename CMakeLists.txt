@@ -1,5 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
 project(METS CXX)
+include(CTest)
 
 # our SRS says we're using C++17
 set(CMAKE_CXX_STANDARD 17)
@@ -51,6 +52,9 @@ add_library(mets_core
     src/VenueAdministrator.cpp
     src/Database.cpp
     src/SampleData.cpp
+    src/Purchase.cpp
+    src/Ticket.cpp
+    src/SalesReport.cpp
 )
 target_include_directories(mets_core PUBLIC src)
 target_link_libraries(mets_core PUBLIC ${WT_DBO_LIBS} ${WT_MAIN_LIBS} Threads::Threads)
@@ -60,4 +64,24 @@ file(GLOB METS_PAGES CONFIGURE_DEPENDS src/pages/*.cpp)
 add_executable(mets src/main.cpp src/MetsApp.cpp ${METS_PAGES})
 target_link_libraries(mets PRIVATE mets_core ${WT_MAIN_LIBS})
 
-# lets the app find resources/ and mets.db in the project folder, no matter where it's
+# lets the app find resources/ and mets.db in the project folder, no matter where it's at
+if(BUILD_TESTING)
+    add_executable(mets_purchase_test src/purchase_test.cpp)
+    target_link_libraries(mets_purchase_test PRIVATE mets_core)
+    add_test(NAME purchase-flow COMMAND mets_purchase_test)
+endif()
+
+# Wt keeps its built-in browser resources beside its libraries, not in this project.
+find_path(WT_RESOURCES_DIR
+    NAMES themes/bootstrap/5/bootstrap.bundle.min.js
+    PATH_SUFFIXES share/Wt/resources share/wt/resources
+)
+if(NOT WT_RESOURCES_DIR)
+    message(FATAL_ERROR "Couldn't find Wt's resources directory.")
+endif()
+
+# Keep project data paths independent of the directory used to launch the app.
+target_compile_definitions(mets PRIVATE
+    METS_PROJECT_DIR="${CMAKE_SOURCE_DIR}"
+    METS_WT_RESOURCES_DIR="${WT_RESOURCES_DIR}"
+)
