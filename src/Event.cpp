@@ -29,6 +29,12 @@ const Wt::WTime& Event::getEndTime() const { return endTime; }
 
 const std::string& Event::getStatus() const { return status; }
 
+const std::string& Event::getDescription() const { return description; }
+
+void Event::setDescription(const std::string& newDescription) {
+    description = newDescription;
+}
+
 dbo::ptr<Venue> Event::getVenue() const { return venue; }
 
 void Event::setVenue(dbo::ptr<Venue> newVenue) {

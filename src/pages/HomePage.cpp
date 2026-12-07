@@ -19,7 +19,7 @@ HomePage::HomePage(const User& user)
     grid->addStyleClass("row g-3");
 
     for (const auto& route : allRoutes()) {
-        if (route.role != user.getRole())
+        if (route.role != user.getRole() || !route.showInMenu)
             continue;
 
         auto col = grid->addNew<Wt::WContainerWidget>();

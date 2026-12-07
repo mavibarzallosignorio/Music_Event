@@ -7,6 +7,7 @@
 #include <Wt/WApplication.h>
 
 #include "Database.h"
+#include "TicketCart.h"
 
 namespace Wt {
     class WContainerWidget;
@@ -49,12 +50,19 @@ public:
     /** Goes to another page, like go("/manager/events"). */
     void go(const std::string& path);
 
+    /**
+     * The tickets the customer picked on the event page, so they're still there on the
+     * payment page. It gets emptied when they log out.
+     */
+    TicketCart& cart() { return cart_; }
+
 private:
     void handlePath(const std::string& path);
     void updateHeader();
 
     dbo::Session session_;
     Database::Account account_;
+    TicketCart cart_;
 
     Wt::WContainerWidget* content_ = nullptr;
     Wt::WText* userLabel_ = nullptr;
