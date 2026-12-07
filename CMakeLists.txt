@@ -4,12 +4,28 @@ project(METS CXX)
 # our SRS says we're using C++17
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+if(MSVC)
+    add_compile_options(/utf-8)
+endif()
 
+
+
+add_library(mets_pricing
+    src/Discount.cpp
+    src/DiscountedItem.cpp
+    src/TicketLineItem.cpp
+    src/Pricing.cpp
+)
+target_include_directories(mets_pricing PUBLIC src)
 find_package(Threads REQUIRED)
 
 # First we try to find Wt the normal way. But when Wt gets installed with apt (like in our
 # Codespace) it doesn't always come with the cmake files for that, so if it doesn't work we
 # just go look for the Wt library files ourselves.
+# The Windows SDK ships Debug and RelWithDebInfo. Avoid CMake selecting
+# Debug DLLs for a Release executable (their STL memory layouts differ).
+set(CMAKE_MAP_IMPORTED_CONFIG_RELEASE "Release;RelWithDebInfo;")
+set(CMAKE_MAP_IMPORTED_CONFIG_MINSIZEREL "MinSizeRel;Release;RelWithDebInfo;")
 find_package(wt CONFIG QUIET)
 
 if(wt_FOUND)
@@ -36,8 +52,8 @@ else()
     set(WT_DBO_LIBS ${WT_DBO_SQLITE_LIB} ${WT_DBO_LIB})
 endif()
 
-# these are the classes from our design diagram, we put them in a library so both the
-# real app and the test program can use them without listing the files twice
+# Shared application classes.
+
 add_library(mets_core
     src/Venue.cpp
     src/Section.cpp
@@ -51,13 +67,19 @@ add_library(mets_core
     src/VenueAdministrator.cpp
     src/Database.cpp
     src/SampleData.cpp
+    src/DiscountStore.cpp
+    src/EventDiscounts.cpp
 )
 target_include_directories(mets_core PUBLIC src)
-target_link_libraries(mets_core PUBLIC ${WT_DBO_LIBS} ${WT_MAIN_LIBS} Threads::Threads)
+target_link_libraries(mets_core PUBLIC mets_pricing ${WT_DBO_LIBS} ${WT_MAIN_LIBS} Threads::Threads)
 
 # the actual web app: main.cpp, the app shell and every page in src/pages
 file(GLOB METS_PAGES CONFIGURE_DEPENDS src/pages/*.cpp)
-add_executable(mets src/main.cpp src/MetsApp.cpp ${METS_PAGES})
-target_link_libraries(mets PRIVATE mets_core ${WT_MAIN_LIBS})
+add_library(mets_ui src/MetsApp.cpp ${METS_PAGES})
+target_link_libraries(mets_ui PUBLIC mets_core ${WT_MAIN_LIBS})
+add_executable(mets src/main.cpp)
+target_link_libraries(mets PRIVATE mets_ui)
+# Locate the database relative to the source folder, regardless of launch directory.
+target_compile_definitions(mets PRIVATE METS_PROJECT_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 
-# lets the app find resources/ and mets.db in the project folder, no matter where it's
+

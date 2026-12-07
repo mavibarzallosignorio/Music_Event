@@ -1,4 +1,5 @@
 #include "Manager.h"
+#include "Section.h"
 
 #include "Database.h"
 #include "Event.h"
