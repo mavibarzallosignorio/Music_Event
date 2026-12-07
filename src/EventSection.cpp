@@ -4,6 +4,7 @@
 
 #include "Event.h"
 #include "Section.h"
+#include "Venue.h"
 
 DBO_INSTANTIATE_TEMPLATES(EventSection)
 
