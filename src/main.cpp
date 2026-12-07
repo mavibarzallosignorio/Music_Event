@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "Database.h"
+#include "DiscountStore.h"
 #include "MetsApp.h"
 
 #ifndef METS_PROJECT_DIR
@@ -33,6 +34,7 @@ int main(int argc, char** argv)
             Database::createWithSampleData(*pool);
             std::cout << "Made a new database with sample data: " << databaseFile << "\n";
         }
+        DiscountStore::ensureSchema(*pool);
     } catch (const std::exception& e) {
         std::cerr << "Could not set up the database " << databaseFile << ": " << e.what() << "\n"
                   << "If you changed a class, delete mets.db and run again.\n";

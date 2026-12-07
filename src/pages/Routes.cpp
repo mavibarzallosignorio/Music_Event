@@ -2,6 +2,7 @@
 
 #include "User.h"
 #include "pages/ManagerAccountsPage.h"
+#include "pages/DiscountsPage.h"
 
 // Teammates: add your #include lines here.
 
@@ -25,7 +26,8 @@ const std::vector<Route>& allRoutes()
          "Teammate 2 (Venue & scheduling)", nullptr},
         {"/manager/discounts", User::ROLE_MANAGER, "Discounts",
          "Choose which discounts each event offers and set their rules.",
-         "Teammate 3 (Discounts & pricing)", nullptr},
+         "Teammate 3 (Discounts & pricing)",
+         [] { return std::make_unique<DiscountsPage>(); }},
         {"/manager/reports", User::ROLE_MANAGER, "Sales reports",
          "Tickets sold and available per section, and total sales.",
          "Teammate 4 (Purchasing & reports)", nullptr},

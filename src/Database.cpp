@@ -4,6 +4,7 @@
 #include <Wt/Dbo/backend/Sqlite3.h>
 
 #include "Customer.h"
+#include "DiscountStore.h"
 #include "Event.h"
 #include "EventSection.h"
 #include "Manager.h"
@@ -32,6 +33,7 @@ void mapClasses(dbo::Session& session)
     session.mapClass<Customer>("customer");
     session.mapClass<Manager>("manager");
     session.mapClass<VenueAdministrator>("venue_administrator");
+    session.mapClass<EventDiscounts>("event_discount");
 
     // Teammates: add your classes here, e.g.
     // session.mapClass<Discount>("discount");
